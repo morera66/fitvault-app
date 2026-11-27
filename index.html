@@ -225,12 +225,22 @@
   .src-toggle button[disabled] { opacity: .4; cursor: not-allowed; }
   .logged { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 600; line-height: 1.35; }
   .vcard .thumb, .vcard .vtitle { cursor: pointer; }
-  .done-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; border-radius: 11px; font-weight: 700; font-size: 14px;
-    background: var(--accent); color: var(--accent-ink); transition: transform .15s, background .2s; }
-  .done-btn:active { transform: scale(.97); }
-  .done-btn svg { width: 17px; height: 17px; stroke-width: 3; }
-  .done-btn.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
-  .done-btn[disabled] { opacity: .6; }
+  /* Botón "Entreno completado" del Inicio */
+  .complete-cta, .today { margin-top: 20px; max-width: 460px; width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; border-radius: 16px; }
+  .complete-cta { padding: 14px 18px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 14px 34px -14px rgba(198,244,92,.7); transition: transform .15s, box-shadow .2s; }
+  .complete-cta:active { transform: scale(.98); }
+  .complete-cta[disabled] { opacity: .65; }
+  .cta-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(16,20,10,.12); display: grid; place-items: center; flex: none; }
+  .cta-ico svg { width: 22px; height: 22px; stroke-width: 3; }
+  .cta-txt, .today-txt { display: grid; gap: 2px; min-width: 0; }
+  .cta-txt b { font-family: var(--display); font-size: 18px; font-weight: 700; }
+  .cta-txt small { font-size: 12.5px; opacity: .72; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .today { padding: 12px 14px; background: var(--accent-soft); border: 1px solid rgba(198,244,92,.25); }
+  .today-ico { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+  .today-ico svg { width: 19px; height: 19px; stroke-width: 3; }
+  .today-txt b { color: var(--accent); font-weight: 700; font-size: 14.5px; }
+  .today-txt small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .today-undo { margin-left: auto; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 4px; text-decoration: underline; flex: none; }
   .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
   .note.err { color: var(--bad); }
   .player .actions { margin-top: auto; display: grid; gap: 8px; }
@@ -243,9 +253,29 @@
   .ok-line { display: flex; gap: 8px; align-items: center; color: var(--ok); font-size: 13.5px; margin-bottom: 14px; }
 
   /* Toast */
-  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 80; background: var(--surface-3); border: 1px solid var(--border-strong); padding: 12px 14px 12px 18px; border-radius: 14px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); animation: up .3s cubic-bezier(.2,.9,.3,1.2); font-size: 14px; }
-  @keyframes up { from { transform: translate(-50%, 20px); opacity: 0; } }
-  .toast button { color: var(--accent); font-weight: 700; padding: 4px 8px; }
+  /* Aviso que baja desde arriba */
+  .toast { --tone: var(--accent); position: fixed; z-index: 95; left: 50%; top: calc(env(safe-area-inset-top) + 12px); width: min(440px, calc(100vw - 24px));
+    transform: translateX(-50%); display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px 18px; border-radius: 20px; overflow: hidden; cursor: pointer;
+    background: linear-gradient(160deg, rgba(38,45,62,.97), rgba(20,24,33,.97)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 60px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.06);
+    animation: tin .45s cubic-bezier(.2,1.1,.3,1); }
+  .toast.out { animation: tout .25s ease-in forwards; }
+  .toast.error { --tone: var(--bad); }
+  .toast.info { --tone: #7dd3fc; }
+  @keyframes tin { from { transform: translate(-50%, -130%); opacity: 0; } }
+  @keyframes tout { to { transform: translate(-50%, -130%); opacity: 0; } }
+  .t-ico { width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center; font-size: 24px;
+    background: color-mix(in srgb, var(--tone) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 30%, transparent); }
+  .t-txt { min-width: 0; display: grid; gap: 4px; padding-top: 1px; }
+  .t-title { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--text); }
+  .t-body { font-size: 14px; line-height: 1.45; color: #c3c9d6; }
+  .t-body b { color: var(--text); }
+  .t-foot { font-size: 13px; color: var(--tone); font-weight: 600; margin-top: 2px; }
+  .t-dots { display: flex; gap: 5px; margin-top: 6px; }
+  .t-dots i { height: 6px; flex: 1; max-width: 42px; border-radius: 99px; background: rgba(255,255,255,.1); }
+  .t-dots i.on { background: var(--tone); box-shadow: 0 0 10px color-mix(in srgb, var(--tone) 60%, transparent); }
+  .t-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--tone); opacity: .8; transform-origin: left; animation: tbar linear forwards; }
+  @keyframes tbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
   .gate { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; overflow: auto; background:
       radial-gradient(600px 400px at 50% 0%, rgba(198,244,92,.10), transparent 70%), var(--bg); }
@@ -287,7 +317,7 @@
     .bottom-nav button { display: grid; justify-items: center; gap: 3px; font-size: 11px; color: var(--muted); padding: 4px 18px; font-weight: 600; }
     .bottom-nav button.active { color: var(--accent); }
     .bottom-nav .fab { width: 52px; height: 52px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); padding: 0; place-items: center; margin-top: -26px; box-shadow: 0 10px 30px -8px rgba(198,244,92,.6); }
-    .toast { bottom: 96px; }
+    .complete-cta, .today { margin-left: auto; margin-right: auto; }
   }
 </style>
 </head>
@@ -563,7 +593,7 @@ function renderHome() {
   const recent = S.videos.slice().sort((a, b) => (lastSeen[b.id] || b.addedAt) - (lastSeen[a.id] || a.addedAt)).slice(0, 4);
   const log = S.sessions.slice().sort((a, b) => b.at - a.at).slice(0, 5).map(s => {
     const v = S.videos.find(x => x.id === s.videoId);
-    return `<li><span class="ck">${icon('check')}</span><span class="t">${esc(v ? v.title : 'Vídeo eliminado')}</span><span class="when">${ago(s.at)}</span></li>`;
+    return `<li><span class="ck">${icon('check')}</span><span class="t">${esc(v ? v.title : (s.videoId ? 'Vídeo eliminado' : 'Entreno'))}</span><span class="when">${ago(s.at)}</span></li>`;
   }).join('');
 
   return `
@@ -580,6 +610,7 @@ function renderHome() {
       <h1>${k.st.title}</h1>
       <p class="sub">${k.st.sub}</p>
       <div class="week">${days}</div>
+      ${todayBlock()}
     </div>
   </section>
 
@@ -632,40 +663,63 @@ function statusBadge(v) {
 
 function videoCard(v, views) {
   const thumb = v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-  const done = doneTodayFor(v.id);
-  return `<div class="vcard">
-    <div class="thumb" data-open="${esc(v.id)}">${thumb}${statusBadge(v)}
+  return `<div class="vcard" data-open="${esc(v.id)}">
+    <div class="thumb">${thumb}${statusBadge(v)}
       ${v.durationSec ? `<span class="badge b-dur">${fmtDur(v.durationSec)}</span>` : ''}
       <div class="play"><span>${icon('play')}</span></div></div>
-    <div class="vbody"><div class="vtitle" data-open="${esc(v.id)}">${esc(v.title)}</div>
+    <div class="vbody"><div class="vtitle">${esc(v.title)}</div>
       <div class="vmeta"><span class="tag">${esc(v.category)}</span>${views ? `<span>${views} ${plural(views, 'entreno', 'entrenos')}</span>` : '<span>Sin hacer</span>'}</div>
-      ${done
-        ? `<button class="done-btn on" data-undo="${esc(done.id)}">${icon('check')}Hecho hoy · Deshacer</button>`
-        : `<button class="done-btn" data-complete="${esc(v.id)}">${icon('check')}Entreno completado</button>`}
     </div>
   </div>`;
 }
 
-function doneTodayFor(videoId) {
+/* ===== Entreno de hoy (botón en Inicio) ===== */
+const LAST_KEY = 'fitvault-last-video';
+function lastOpened() { try { return JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) { return null; } }
+function rememberOpened(id) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ id, at: Date.now() })); } catch (e) {} }
+function todaySession() {
   const today = startOfDay(Date.now()).getTime();
-  return S.sessions.find(s => s.videoId === videoId && startOfDay(s.at).getTime() === today);
+  return S.sessions.slice().sort((a, b) => b.at - a.at).find(s => startOfDay(s.at).getTime() === today);
+}
+
+function todayBlock() {
+  const s = todaySession();
+  if (s) {
+    const v = S.videos.find(x => x.id === s.videoId);
+    return `<div class="today done">
+      <span class="today-ico">${icon('check')}</span>
+      <div class="today-txt"><b>Entreno de hoy completado</b><small>${v ? esc(v.title) : '¡Buen trabajo!'}</small></div>
+      <button class="today-undo" data-undo="${esc(s.id)}">Deshacer</button></div>`;
+  }
+  const last = lastOpened();
+  const v = last && startOfDay(last.at).getTime() === startOfDay(Date.now()).getTime() ? S.videos.find(x => x.id === last.id) : null;
+  return `<button class="complete-cta" data-complete="${v ? esc(v.id) : ''}">
+      <span class="cta-ico">${icon('check')}</span>
+      <span class="cta-txt"><b>Entreno completado</b><small>${v ? 'Hoy: ' + esc(v.title) : 'Púlsalo al terminar tu entreno de hoy'}</small></span>
+    </button>`;
 }
 
 async function completeWorkout(btn, videoId) {
-  btn.disabled = true; btn.innerHTML = icon('sync', 'spin') + 'Guardando…';
+  btn.disabled = true;
   try {
-    S = await api('logWorkout', videoId);
+    S = await api('logWorkout', videoId || '');
     const k = computeStats();
     render();
-    toast(`💪 ¡Entreno nº ${k.total}! Es el ${ord(k.weekCount)} de la semana y el ${ord(k.monthCount)} del mes.` +
-      (k.need === 0 ? ' Objetivo semanal cumplido.' : ` Te ${plural(k.need, 'queda', 'quedan')} ${k.need} ${plural(k.need, 'día', 'días')}.`));
-  } catch (e) { toast('No se pudo guardar: ' + (e.message || e)); render(); }
+    toast({
+      tone: 'success', emoji: k.need === 0 ? '🏆' : '💪',
+      title: k.need === 0 ? '¡Objetivo semanal cumplido!' : '¡Entreno completado!',
+      body: `Es tu <b>${ord(k.weekCount)} entreno</b> de la semana y el <b>${ord(k.monthCount)}</b> del mes. Llevas <b>${k.total}</b> en total.`,
+      foot: k.need === 0 ? `${k.daysDone} de ${k.goal} días esta semana. Lo que hagas ahora es extra 🔥`
+        : `Te ${plural(k.need, 'queda', 'quedan')} ${k.need} ${plural(k.need, 'día', 'días')} para tu objetivo de ${k.goal}.`,
+      progress: { done: k.daysDone, goal: k.goal }
+    });
+  } catch (e) { toast({ tone: 'error', title: 'No se pudo guardar', body: esc(e.message || e) }); render(); }
 }
 
 async function undoWorkout(btn, sessionId) {
   btn.disabled = true;
-  try { S = await api('undoWorkout', sessionId); render(); toast('Entreno quitado.'); }
-  catch (e) { toast('No se pudo deshacer: ' + (e.message || e)); render(); }
+  try { S = await api('undoWorkout', sessionId); render(); toast({ tone: 'info', emoji: '↩️', title: 'Entreno quitado', body: 'Puedes volver a marcarlo cuando quieras.' }); }
+  catch (e) { toast({ tone: 'error', title: 'No se pudo deshacer', body: esc(e.message || e) }); render(); }
 }
 
 function emptyState() {
@@ -733,7 +787,8 @@ function openAdd() {
     try {
       S = await api('addVideo', url.value.trim(), cat);
       closeModal(); tab = 'biblioteca'; filter = { q: '', cat: 'Todas' }; render();
-      toast(S.configured ? 'Vídeo guardado. La copia a Drive se está haciendo en segundo plano.' : 'Vídeo guardado. Conecta GitHub en Ajustes para copiarlo a Drive.');
+      toast({ tone: 'success', emoji: '🎬', title: 'Vídeo guardado en tu biblioteca',
+        body: S.configured ? 'La copia en Drive se está haciendo en segundo plano. Ya puedes verlo.' : 'Conecta GitHub en Ajustes para guardar también una copia en Drive.' });
       schedulePoll();
     } catch (e) {
       err.textContent = e.message || String(e); err.classList.remove('hidden');
@@ -746,6 +801,7 @@ function openAdd() {
 
 async function openPlayer(id) {
   const v = S.videos.find(x => x.id === id); if (!v) return;
+  rememberOpened(id);
   const hasDrive = v.status === 'listo' && v.driveFileId;
   // YouTube por defecto (funciona sin iniciar sesión); la copia de Drive queda de respaldo
   let src = 'yt';
@@ -820,18 +876,30 @@ function openSettings() {
       if (repo && (tok || repo !== S.repo)) S = await api('saveSettings', repo, tok);
       const np = $('#newPin').value.trim();
       if (np) { if (!/^\d{6,10}$/.test(np)) throw new Error('El PIN debe tener entre 6 y 10 números.'); S = await api('changePin', np); rememberPin(np); }
-      closeModal(); render(); toast('Ajustes guardados.');
+      closeModal(); render(); toast({ tone: 'success', emoji: '⚙️', title: 'Ajustes guardados', body: `Objetivo: <b>${S.goal} ${plural(S.goal, 'día', 'días')}</b> por semana.` });
     } catch (e) { err.textContent = e.message || String(e); err.classList.remove('hidden'); btn.disabled = false; }
   });
 }
 
 /* ================= Toast ================= */
+/* Aviso que baja desde arriba. toast('texto') o toast({ tone, emoji, title, body, foot, progress }) */
 let toastTimer;
-function toast(msg, action) {
+function toast(t) {
+  if (typeof t === 'string') t = { title: esc(t) };
+  const tone = t.tone || 'info';
+  const emoji = t.emoji || { success: '💪', error: '⚠️', info: '✨' }[tone];
+  const ms = t.duration || (t.body ? 5500 : 3500);
+  const dots = t.progress ? `<div class="t-dots">${Array.from({ length: Math.max(t.progress.goal, t.progress.done) }, (_, i) =>
+    `<i class="${i < t.progress.done ? 'on' : ''}"></i>`).join('')}</div>` : '';
   clearTimeout(toastTimer);
-  $('#toastRoot').innerHTML = `<div class="toast"><span>${esc(msg)}</span>${action ? `<button id="toastAct">${esc(action.label)}</button>` : ''}</div>`;
-  if (action) $('#toastAct').addEventListener('click', () => { $('#toastRoot').innerHTML = ''; action.fn(); });
-  toastTimer = setTimeout(() => { $('#toastRoot').innerHTML = ''; }, action ? 7000 : 4000);
+  $('#toastRoot').innerHTML = `<div class="toast ${tone}" role="status">
+    <div class="t-ico">${emoji}</div>
+    <div class="t-txt"><div class="t-title">${t.title}</div>${t.body ? `<div class="t-body">${t.body}</div>` : ''}${dots}${t.foot ? `<div class="t-foot">${t.foot}</div>` : ''}</div>
+    <div class="t-bar" style="animation-duration:${ms}ms"></div></div>`;
+  const el = $('#toastRoot .toast');
+  const hide = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { if (el.isConnected) el.remove(); }, 250); };
+  el.addEventListener('click', hide);
+  toastTimer = setTimeout(hide, ms);
 }
 
 /* ================= Eventos ================= */
@@ -846,10 +914,14 @@ document.addEventListener('click', async e => {
   const op = t.closest('[data-open]'); if (op) return openPlayer(op.dataset.open);
   const ch = t.closest('[data-cat]'); if (ch) { filter.cat = ch.dataset.cat; return render(); }
   const rt = t.closest('[data-retry]');
-  if (rt) { rt.disabled = true; S = await api('retryDownload', rt.dataset.retry); closeModal(); render(); toast('Reintentando la descarga…'); return schedulePoll(); }
+  if (rt) { rt.disabled = true; S = await api('retryDownload', rt.dataset.retry); closeModal(); render();
+    const rv = S.videos.find(x => x.id === rt.dataset.retry);
+    toast(rv && rv.status === 'listo' ? { tone: 'success', emoji: '☁️', title: 'Ya estaba en Drive', body: 'Hemos encontrado la copia en tu carpeta.' }
+      : { tone: 'info', emoji: '🔄', title: 'Reintentando la descarga', body: 'Tarda unos minutos. Puedes seguir usando la app.' });
+    return schedulePoll(); }
   const rm = t.closest('[data-remove]');
   if (rm && confirm('¿Quitar este vídeo de la app? El archivo seguirá en tu carpeta de Drive.')) {
-    S = await api('removeVideo', rm.dataset.remove); closeModal(); render(); toast('Vídeo quitado de la app.');
+    S = await api('removeVideo', rm.dataset.remove); closeModal(); render(); toast({ tone: 'info', emoji: '🗂️', title: 'Vídeo quitado de la app', body: 'El archivo sigue en tu carpeta de Drive.' });
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { filter.q = e.target.value; render(); } });
