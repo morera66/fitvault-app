@@ -219,10 +219,14 @@
   .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .player aside { padding: 22px; display: flex; flex-direction: column; gap: 14px; border-left: 1px solid var(--border); }
   .player aside h3 { font-family: var(--display); margin: 0; font-size: 19px; line-height: 1.3; padding-right: 36px; }
-  .src-toggle { display: flex; padding: 4px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border); }
-  .src-toggle button { flex: 1; padding: 8px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .src-toggle button.on { background: var(--surface-3); color: var(--text); }
-  .src-toggle button[disabled] { opacity: .4; cursor: not-allowed; }
+  .drive-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; color: var(--text);
+    background: rgba(74,222,128,.07); border: 1px solid rgba(74,222,128,.22); }
+  .drive-link:active { transform: scale(.98); }
+  .dl-ico { width: 36px; height: 36px; border-radius: 11px; background: rgba(74,222,128,.14); color: var(--ok); display: grid; place-items: center; flex: none; }
+  .dl-txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .dl-txt b { font-size: 14px; }
+  .dl-txt small { color: var(--muted); font-size: 12.5px; }
+  .drive-link > svg { color: var(--muted); width: 18px; height: 18px; }
   .logged { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; font-weight: 600; line-height: 1.35; }
   .vcard .thumb, .vcard .vtitle { cursor: pointer; }
   /* Botón "Entreno completado" del Inicio */
@@ -803,37 +807,33 @@ async function openPlayer(id) {
   const v = S.videos.find(x => x.id === id); if (!v) return;
   rememberOpened(id);
   const hasDrive = v.status === 'listo' && v.driveFileId;
-  // YouTube por defecto (funciona sin iniciar sesión); la copia de Drive queda de respaldo
-  let src = 'yt';
-  const frameUrl = s => s === 'drive' ? `${H}drive.google.com/file/d/${encodeURIComponent(v.driveFileId)}/preview`
-    : `${H}www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtubeId)}?rel=0&playsinline=1`;
+  // Dentro de la app se ve desde YouTube. La copia de Drive se abre fuera (app de Drive),
+  // porque iPhone bloquea la sesión de Google en reproductores incrustados de otra web.
+  const ytUrl = `${H}www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtubeId)}?rel=0&playsinline=1`;
+  const driveUrl = hasDrive ? `${H}drive.google.com/file/d/${encodeURIComponent(v.driveFileId)}/view` : '';
 
   openModal(`
     <button class="icon-btn close-x" data-close>${icon('x')}</button>
     <div class="player">
-      <div class="frame"><iframe id="frame" src="${frameUrl(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      <div class="frame"><iframe id="frame" src="${ytUrl}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
       <aside>
         <h3>${esc(v.title)}</h3>
         <div class="note">${esc(v.author)}${v.durationSec ? ' · ' + fmtDur(v.durationSec) : ''}</div>
-        <div class="src-toggle">
-          <button data-src="drive" class="${src === 'drive' ? 'on' : ''}" ${hasDrive ? '' : 'disabled'}>Copia de Drive</button>
-          <button data-src="yt" class="${src === 'yt' ? 'on' : ''}">YouTube</button></div>
+        ${hasDrive ? `<a class="drive-link" href="${driveUrl}" target="_blank" rel="noopener">
+            <span class="dl-ico">${icon('cloud')}</span>
+            <span class="dl-txt"><b>Copia guardada en Drive</b><small>Ver la copia (se abre en Drive)</small></span>
+            ${icon('ext')}</a>` : ''}
         ${v.status === 'descargando' || v.status === 'pendiente' ? `<p class="note">${icon('sync', 'spin')} Guardando copia en Drive… mientras tanto se reproduce desde YouTube.</p>` : ''}
         ${v.status === 'error' ? `<p class="note err">No se pudo guardar la copia en Drive: ${esc(v.error)}</p>
           <button class="btn ghost" data-retry="${esc(v.id)}">${icon('sync')}Reintentar descarga</button>` : ''}
         <div class="field" style="margin:0"><label>Categoría</label>
           <select class="select" id="catSel">${CATS.map(c => `<option ${c === v.category ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
         <div class="actions">
-          ${hasDrive ? `<a class="btn ghost" href="${H}drive.google.com/file/d/${esc(v.driveFileId)}/view" target="_blank" rel="noopener">${icon('ext')}Abrir en Drive</a>` : ''}
           <button class="btn danger" data-remove="${esc(v.id)}">Quitar de la app</button>
         </div>
       </aside>
     </div>`, true);
 
-  document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => {
-    if (b.disabled) return; src = b.dataset.src; $('#frame').src = frameUrl(src);
-    document.querySelectorAll('[data-src]').forEach(x => x.classList.toggle('on', x === b));
-  }));
   $('#catSel').addEventListener('change', async e => { S = await api('setCategory', id, e.target.value); render(); });
 
 }
