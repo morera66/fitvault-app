@@ -813,16 +813,15 @@ async function openPlayer(id) {
   const v = S.videos.find(x => x.id === id); if (!v) return;
   rememberOpened(id);
   const hasDrive = v.status === 'listo' && v.driveFileId;
-  // La copia propia (Drive, compartida por enlace) se reproduce dentro de la app con <video>,
-  // así no depende de que el vídeo siga en YouTube. YouTube queda como alternativa.
+  // La copia propia (Drive, compartida por enlace) se ve con el reproductor de Drive, que funciona
+  // sin iniciar sesión una vez Drive ha procesado el vídeo. Así no depende de YouTube.
   const ytUrl = `${H}www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtubeId)}?rel=0&playsinline=1`;
   const fid = encodeURIComponent(v.driveFileId || '');
-  const ownUrl = `${H}drive.usercontent.google.com/download?id=${fid}&export=download&confirm=t`;
+  const ownUrl = `${H}drive.google.com/file/d/${fid}/preview`;
   const driveUrl = `${H}drive.google.com/file/d/${fid}/view`;
-  let src = hasDrive ? 'own' : 'yt';
-  const frameHtml = s => s === 'own'
-    ? `<video id="vid" src="${ownUrl}" controls playsinline preload="metadata" poster="${esc(v.thumb)}"></video>`
-    : `<iframe id="frame" src="${ytUrl}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const ready = v.ready === '1';
+  let src = hasDrive && ready ? 'own' : 'yt';
+  const frameHtml = s => `<iframe id="frame" src="${s === 'own' ? ownUrl : ytUrl}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 
   openModal(`
     <button class="icon-btn close-x" data-close>${icon('x')}</button>
@@ -834,7 +833,7 @@ async function openPlayer(id) {
         ${hasDrive ? `<div class="src-toggle">
             <button data-src="own" class="${src === 'own' ? 'on' : ''}">${icon('cloud')}Mi copia</button>
             <button data-src="yt" class="${src === 'yt' ? 'on' : ''}">YouTube</button></div>
-          <p class="note" id="srcNote">Se reproduce tu copia guardada: funciona aunque el vídeo desaparezca de YouTube.</p>` : ''}
+          <p class="note" id="srcNote"></p>` : ''}
         ${v.status === 'descargando' || v.status === 'pendiente' ? `<p class="note">${icon('sync', 'spin')} Guardando copia en Drive… mientras tanto se reproduce desde YouTube.</p>` : ''}
         ${v.status === 'error' ? `<p class="note err">No se pudo guardar la copia en Drive: ${esc(v.error)}</p>
           <button class="btn ghost" data-retry="${esc(v.id)}">${icon('sync')}Reintentar descarga</button>` : ''}
@@ -846,16 +845,16 @@ async function openPlayer(id) {
       </aside>
     </div>`, true);
 
-  const setSrc = (s, why) => {
+  const setSrc = s => {
     src = s;
     $('#frameBox').innerHTML = frameHtml(s);
     document.querySelectorAll('[data-src]').forEach(x => x.classList.toggle('on', x.dataset.src === s));
-    const n = $('#srcNote');
-    if (n) n.innerHTML = why || (s === 'own' ? 'Se reproduce tu copia guardada: funciona aunque el vídeo desaparezca de YouTube.'
-      : `Se reproduce desde YouTube. <a href="${driveUrl}" target="_blank" rel="noopener">Abrir la copia en Drive</a>`);
-    const vid = $('#vid');
-    if (vid) vid.addEventListener('error', () => setSrc('yt',
-      `No se pudo cargar tu copia ahora mismo, así que se ve desde YouTube. <a href="${driveUrl}" target="_blank" rel="noopener">Abrir la copia en Drive</a>`), { once: true });
+    const n = $('#srcNote'); if (!n) return;
+    n.innerHTML = s === 'own'
+      ? (ready ? 'Se reproduce tu copia guardada: funciona aunque el vídeo desaparezca de YouTube.'
+               : 'Drive aún está preparando tu copia (puede tardar un rato). Si no carga, usa YouTube de momento.')
+      : (ready ? 'Se reproduce desde YouTube. Tu copia está lista en «Mi copia».'
+               : 'Tu copia se está preparando en Drive; mientras tanto se ve desde YouTube.');
   };
   document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => setSrc(b.dataset.src)));
   if (hasDrive) setSrc(src);
