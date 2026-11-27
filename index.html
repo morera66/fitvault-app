@@ -41,9 +41,9 @@
     --body: 'Inter', system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; overflow-x: hidden; max-width: 100%; -webkit-text-size-adjust: 100%; }
-  html { background: #0a0c11; overscroll-behavior: none; }
-  body { overscroll-behavior: none; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; overflow-x: clip; max-width: 100%; -webkit-text-size-adjust: 100%; }
+  /* Solo el documento bloquea el rebote; el body no debe ser una zona de scroll propia (en Android impedía bajar) */
+  html { background: #0a0c11; overscroll-behavior-y: none; }
   body.locked { overflow: hidden; }
   .card, .vcard, .grid2 > *, .stats > *, .hero > * { min-width: 0; }
   .vtitle, .note, .hero h1, .hero p.sub, .modal h2, .player aside h3 { overflow-wrap: anywhere; }
